@@ -13,10 +13,10 @@ class FilterParams(BaseModel):
     tags: list[str] = []
 
 
-# <------------------------------------------> QUERY PARAMS <------------------------------------------>
-# 👉 FastAPI automatically infer parameters other than """PATH PARAMS""" as query and same as ""PATH PARAMS"" here as well validate/parse happens and send error to the client.
-# 👉 We can also perform validation on the ""query params"" that we are getting by adding into the ""Annotated[type, Query(default="", max_length=2, ...etc)]""
-# 👉 If we have related ""Query Params"", we can make a ""Pydantic"" model and group all the related ""Queries"" and define using ""Query()""
+# 👉 FastAPI automatically infer "Query Params", after "Path Params" and "Body".
+# 👉 We can annotate the "Query Params" using "Query" function and also put the validation logic
+# 👉 We can also combine the related query params with annotate and "Query" function, it's important to provide "Query" in the annotated
+#    this is how fastAPI will infer it.
 @query_router.put("/items", status_code=201)
 async def put_items(
     item_id: str,
