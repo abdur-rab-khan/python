@@ -24,3 +24,33 @@
     1. The middleware added at the end will run first, then the middleware added second last, and then
        it runs the actual route if we have just two middlewares.
 """
+
+from uuid import uuid4
+
+from fastapi import Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from ..main import app
+
+# 🟡 Let's add "CORS MIDDLEWARE" using "CORSMiddleware"
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# 🟡 Let's add custom middleware add something inside the header and the route can access it
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    request_id = uuid4().hex
+    request.state.request_id = request_id
+
+    # Calling the route
+    response = await call_next(request)
+
+    # Route will return a response and in that response we can attach Request-ID directly
+    response.headers["X-Request-ID"] = request_id
+    return response
