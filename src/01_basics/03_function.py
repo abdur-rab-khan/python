@@ -7,7 +7,9 @@ def greet() -> None:
 greet()
 
 
-# 👉 Function with args with types
+# 👉 Function with args with types, one of the difference between default mutual argument is:
+#       🟡 Mutual Data Types Created at once during with function is defined.
+#       🟡 It directly share the same refrence across the function call
 def greet(name: str, fav_lang="C++") -> None:
     print(f"Hello {name}, your favorite language is: {fav_lang}")
 
