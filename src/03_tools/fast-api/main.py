@@ -1,5 +1,4 @@
-from typing import Annotated, Literal
-from uuid import uuid4
+from fastapi import FastAPI, Request
 
 from fastapi import Cookie, FastAPI, HTTPException, Path, Query, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -109,6 +108,7 @@ async def handle_http_exception(_, exc: HTTPException):
 async def root(request: Request):
     # 🟡 Directly accessing from the request which is attached by the middleware
     return {"hello": "Python", "request_id": request.state.request_id}
+<<<<<<< HEAD
 
 
 # <------------------------------------------> 1. PATH PARAMS <------------------------------------------>
@@ -170,3 +170,5 @@ def create_user(user: UserCreate):
     return APIResponse[BaseUser](
         status_code=201, message="User is created successfully", data=new_user
     )
+=======
+>>>>>>> bbbcfe5402ea6a6b1533556011f4966188fc2d53

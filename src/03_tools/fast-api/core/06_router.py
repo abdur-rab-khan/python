@@ -7,8 +7,6 @@
 
 from fastapi import APIRouter, Depends
 
-from ..dependency_injection import get_admin, pagination
-
 router = APIRouter(prefix="/users", tags=["users"], dependencies=[Depends(get_admin)])
 
 
