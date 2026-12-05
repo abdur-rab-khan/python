@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, computed_field
 
 
-# 👉 Model for making response in a structured manner using ""pydantic"" and generic in python
+# 👉 Generic Pydantic model used as a structured response wrapper.
 class APIResponse[T = None](BaseModel):
     status_code: Annotated[int, Field(default=200, ge=200, le=599)]
     message: Annotated[str, Field(min_length=10, max_length=255)]
@@ -37,15 +37,12 @@ class FilterParams(BaseModel):
     tags: list[str] = []
 
 
-# 🟡 "LIFESPAN": In the first API, we can provide a lifespan function that will run once the
-#                application starts, and it will also run a piece of code once the application closes.
-#                It is really important for calling a database, where we need to start the database once
-#                the application runs, and we will use `yield`. The piece of code after the `yield` will
-#                run once the application stops.
+# 🟡 LIFESPAN: a function that runs on startup and, after `yield`, on shutdown.
+#    Useful e.g. for opening/closing a DB connection. Pass via FastAPI(lifespan=...).
 app = FastAPI()
 
 
-# 🟡 Let's add "CORS MIDDLEWARE" using "CORSMiddleware"
+# 🟡 CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -55,29 +52,29 @@ app.add_middleware(
 )
 
 
-# 🟡 Let's add custom middleware add something inside the header and the route can access it
+# 🟡 Custom middleware: runs for every request. Here we attach a request id that routes can read.
 @app.middleware("http")
 async def request_id_middleware(request: Request, call_next):
     request_id = uuid4().hex
     request.state.request_id = request_id
 
-    # Calling the route
+    # call_next runs the actual route
     response = await call_next(request)
 
-    # Route will return a response and in that response we can attach Request-ID directly
+    # Attach the id to the response header
     response.headers["X-Request-ID"] = request_id
     return response
 
 
-# 🟡 Let's include necessary routes
+# 🟡 Include routers
 from .others.routers import user
 
 app.include_router(user.router)
 
 
 # <------------------------------------------> ERROR HANDLING <------------------------------------------>
-# 👉 In FastAPI to throw an error we simple raise an exception via "HTTPException", FastAPI automatically handles that but to make sure everything is structured.
-# 👉 We use ""exception_handler"" where we can override the default exception handlers, by providing the exception that we want to override like the ""exception_handler"" decorator
+# 👉 Throw errors with HTTPException — FastAPI handles them automatically.
+# 👉 Override the default responses with @app.exception_handler(SomeError) so every error has the same shape.
 @app.exception_handler(RequestValidationError)
 async def handle_request_validation_error(_, exc: RequestValidationError):
 
@@ -115,8 +112,8 @@ async def root(request: Request):
 
 
 # <------------------------------------------> 1. PATH PARAMS <------------------------------------------>
-# 👉 FastAPI can automatically infer the ""path params"" by just using the ""params name"" (e.g "item_id"), and automatically validate/parse based on type and send error to the client, under the hood it uses ""pydantic"" for this.
-# 👉 In FastAPI we can directly apply validation logic to each ""path params"" using ""Path"" function via ""Annotated"" and also using ""Query"" for query.
+# 👉 Path params are inferred from the arg name and validated by type (pydantic under the hood).
+# 👉 Add validation with Path() / Query() inside Annotated.
 @app.get("/items/{item_id}")
 async def get_items(
     item_id: Annotated[
@@ -131,9 +128,8 @@ async def get_items(
 
 
 # <------------------------------------------> 2. QUERY PARAMS <------------------------------------------>
-# 👉 FastAPI automatically infer parameters other than """PATH PARAMS""" as query and same as ""PATH PARAMS"" here as well validate/parse happens and send error to the client.
-# 👉 We can also perform validation on the ""query params"" that we are getting by adding into the ""Annotated[type, Query(default="", max_length=2, ...etc)]""
-# 👉 If we have related ""Query Params"", we can make a ""Pydantic"" model and group all the related ""Queries"" and define using ""Query()""
+# 👉 Non-path args become query params, validated the same way (Annotated[type, Query(...)]).
+# 👉 Group related queries into a Pydantic model and declare it with Annotated[Model, Query()].
 @app.put("/items", status_code=201)
 async def put_items(
     item_id: str,
@@ -149,17 +145,16 @@ async def put_items(
 
 
 # <------------------------------------------> 3. REQUEST BODY <------------------------------------------>
-# 👉 FastAPI automatically infer as ""Request Body"" if the type is ""dict, list and pydantic"" or if you want to make ""string, number etc"" body you have to provide annotation with body like this """body: Annotated[type, Body()]"""
-# 👉 Since it's using pydantic, FastAPI will automatically sanitize/validate/parse the incoming data based on the ""Pydantic Schema""
-# 👉 We provide multiple ""body"" and FastAPI will automatically infer them as a group "body" dict, like we can have "item: Item, user: User" and then fastapi we expect to give data like this "{'item': item, 'user': user}"
+# 👉 dict / list / Pydantic args are inferred as the request body and validated automatically.
+# 👉 For primitive bodies use Annotated[type, Body()]. Multiple models arrive nested: {"item": ..., "user": ...}.
 @app.post("/items")
 async def create_item(item: Item):
     return item.model_dump(exclude={"price"})
 
 
 # <------------------------------------------> 4. COOKIES <------------------------------------------>
-# 👉 In FastAPI we can get ""cookies"" and ""headers"" same way like we define ""Body()"", ""Query()"", where we directly infer to inject stuff that we want using ""Annotated""
-# 👉 We can also make ""pydantic"" model to group and declare validation on cookies
+# 👉 Cookies and headers inject the same way: Annotated[str, Cookie()] / Header().
+# 👉 Can also be grouped into a Pydantic model with validation.
 @app.get("/cookies")
 async def get_cookies(cookie: Annotated[str, Cookie()]):
     return {"cookie": cookie}
