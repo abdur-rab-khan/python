@@ -106,7 +106,8 @@ print(end="\n\n")
 # 🟡 Special decorators for Python Classes
 
 
-# 1. @dataclass --> Similar to C/C++ struct use to store data items
+# 1. @dataclass --> Similar to C/C++ struct use to store data items, but python automatically
+#                   creates "__init__", "__repr__", and "__eq__" without manually doing it
 @dataclass
 class Employee:
     name: str
