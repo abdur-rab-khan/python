@@ -1,9 +1,20 @@
-# 👉 Model for making response in a structured manner using ""pydantic"" and generic in python
+"""
+ERROR HANDLING — plain-words notes
+
+Raise HTTPException and shape every error the same way.
+
+Quick contents: APIResponse wrapper, custom exception handlers
+"""
+
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, computed_field
 
 from ..main import app
+
+# ══════════════ 1. RESPONSE WRAPPER ══════════════
+
+# 👉 Same shape for success and error responses.
 
 
 class APIResponse[T = None](BaseModel):
@@ -20,9 +31,10 @@ class APIResponse[T = None](BaseModel):
         return "success" if 200 <= self.status_code < 300 else "failed"
 
 
-# <------------------------------------------> ERROR HANDLING <------------------------------------------>
-# 👉 In FastAPI to throw an error we simple raise an exception via "HTTPException", FastAPI automatically handles that but to make sure everything is structured.
-# 👉 We use ""exception_handler"" where we can override the default exception handlers, by providing the exception that we want to override like the ""exception_handler"" decorator
+# ══════════════ 2. CUSTOM ERROR HANDLERS ══════════════
+
+# 👉 Raise errors with HTTPException. FastAPI handles them automatically.
+# 👉 @app.exception_handler(Error) overrides the default handler.
 from fastapi import HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -33,13 +45,13 @@ async def handle_request_validation_error(_, exc: RequestValidationError):
 
     error_details = []
     for error in exc.errors():
-        # e.g, "body -> age: input should be valid number"
+        # e.g. "body -> age: input should be a valid number"
         location = " -> ".join(loc for loc in error["loc"])
         error_details.append(f"{location}: {error['msg']}")
 
     error_message = "Validation Failed: " + "; ".join(error_details)
 
-    # Force to strict to match APIResponse schema validation
+    # Keep the message long enough to match APIResponse validation.
     response_body = APIResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, message=error_message
     )

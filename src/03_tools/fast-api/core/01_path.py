@@ -1,3 +1,11 @@
+"""
+PATH PARAMS — plain-words notes
+
+FastAPI reads path parameters from the URL and validates their type.
+
+Quick contents: shared APIResponse wrapper, path params, Path validation
+"""
+
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path
@@ -5,8 +13,12 @@ from pydantic import BaseModel, Field, computed_field
 
 path_router = APIRouter()
 
+# ══════════════ 1. A SHARED RESPONSE WRAPPER ══════════════
 
-# 👉 Model for making response in a structured manner using ""pydantic"" and generic in python
+# 👉 Generic model: "T" is whatever data type you pass in.
+# 👉 Gives every response the same shape.
+
+
 class APIResponse[T = None](BaseModel):
     status_code: Annotated[int, Field(default=200, ge=200, le=599)]
     message: Annotated[str, Field(min_length=10, max_length=255)]
@@ -21,8 +33,11 @@ class APIResponse[T = None](BaseModel):
         return "success" if 200 <= self.status_code < 300 else "failed"
 
 
-# 👉 FastAPI can automatically infer the ""path params"" if you added the path params in the path.
-# 👉 You can annotate the "path params" using "Path" function and we can also pass the validation logic, it uses pydantic under the hood
+# ══════════════ 2. PATH PARAMS ══════════════
+
+# 👉 Put {name} in the path and add a matching argument. FastAPI fills it in.
+# 👉 Annotate with Path() to add validation (gt, le, title...).
+#    It uses pydantic under the hood.
 @path_router.get("/items/{item_id}", response_model=APIResponse[dict])
 async def get_items(
     item_id: Annotated[

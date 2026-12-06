@@ -1,87 +1,115 @@
-# 👉 Function without any args, using "def" keyboard, and optionally first line can be use for docs
+"""
+FUNCTIONS — plain-words notes
+
+Group code into a reusable block.
+Functions can have defaults, take many arguments, and return other functions.
+
+Quick contents: def, default arguments, closures, LEGB lookup,
+               global/nonlocal, *args, **kwargs, unpacking
+"""
+
+# ══════════════ 1. BASIC FUNCTION ══════════════
+
 def greet() -> None:
-    """Simple greet function"""
-    print("Hello Python", end="\n\n")
+    """Say hello."""
+    print("Hello Python")
 
 
-greet()
+greet()  # → Hello Python
+
+# ══════════════ 2. ARGUMENTS AND DEFAULTS ══════════════
+
+# 👉 Default values are created ONCE when the function is defined and
+#    shared across every call.
+# ❌ Never use a mutable default (like []) — every call reuses that same list.
+def greet_person(name: str, fav_lang: str = "C++") -> None:
+    print(f"Hello {name}, fav language: {fav_lang}")
 
 
-# 👉 Function with args with types, one of the difference between default mutual argument is:
-#       🟡 Mutual Data Types Created at once during with function is defined.
-#       🟡 It directly share the same refrence across the function call
-def greet(name: str, fav_lang="C++") -> None:
-    print(f"Hello {name}, your favorite language is: {fav_lang}")
+greet_person("Charlie", "Python")  # → Hello Charlie, fav language: Python
 
+# 👉 Passing by name means order doesn't matter.
+greet_person(fav_lang="C++", name="John")  # → Hello John, fav language: C++
 
-greet("Charlie", "Python")
-greet(
-    fav_lang="C++", name="John"
-)  # You can pass like that as well, not here we don't need to worry about position of args
-print(end="\n\n")
+# ══════════════ 3. CLOSURE ══════════════
 
-
-# 👉 Closure in Python Function
+# An inner function that remembers values from the outer function.
 def power(n: int):
-    def cal(num: int):
+    def calc(num: int):
         return num**n
 
-    return cal
+    return calc
 
 
-squareFn = power(2)
-print("Power of 2^2: ", squareFn(2))
-print("Power of 2^3: ", squareFn(3))
-print("Power of 2^4: ", squareFn(4))
-print(end="\n\n")
+square = power(2)
+print(square(2))  # → 4
+print(square(3))  # → 9
+print(square(4))  # → 16
 
-"""
-🟡 All the variables define in the function store in the "new Symbol table", created once function is call.
-🟡 Similar to JS, If you try to use a variable first it look at the:
-    1. "Local Symbol Table" -> if not found then
-    2. "Local Symbols of enclosing fun" (If fn is closure) -> if not found then
-    3. "Global Symbol Table" -> if not found then
-    4. At the end "Table of built-in names"
-"""
+# ══════════════ 4. VARIABLE LOOKUP (LEGB) ══════════════
+
+# Python looks for a name in this order:
+#   1. Local     — inside the current function
+#   2. Enclosing — the outer function (if this is a closure)
+#   3. Global    — module level
+#   4. Built-in  — print, len, etc.
+
 name = "Python"
 
 
-def noNameFn():
-    # 👉 Since we don't have any keyword for defining a variable, it's looks same when you define and redeclaring a variable.
-    # 👉 In a case where you want to update the global variable you must tell i'm gonna use global variable don't define this in to the local scope just redeclare the global variable using "global" keyword.
-    # 👉 In closure function if you want to redeclare parent function variable you can use "nonlocal" keyword
-    # global name
+def no_name_fn():
+    # 👉 Assigning here creates a NEW local variable. It does not touch the global.
     name = "C++"
-    print(name)
+    print(name)  # → C++
 
 
-noNameFn()
-print(name)
-print(end="\n\n")
+no_name_fn()
+print(name)  # → Python
+
+# 👉 Want to change the real global? Use "global".
+# 👉 Want to change the outer function's variable? Use "nonlocal".
+def change_global():
+    global name
+    name = "Java"
 
 
-# 🟡 *args and **kwargs
-# 👉 args: Receives Tuples of Values
-# 👉 **kwargs Receives dict of values
-def noNameFn(name, *args, **kwargs):
-    print(f"Name is: {name}")
-    print(f"Arguments are: {args}")
-    print(
-        f"Kwargs are: {kwargs}",
-    )
+change_global()
+print(name)  # → Java
 
 
-# Similar to JS "...", "**" in Python use to unpack dict
-noNameFn(
-    "John", 2, 3, 4, "Python", "C++", **{"fav_lang": "Python", "age": 35}
-)  # You can do also like this, but below one is more better
-noNameFn("John", 2, 3, 4, "Python", "C++", fav_lang="C++", age=35)
-print(end="\n\n")
+def outer():
+    count = 0
 
+    def inner():
+        nonlocal count
+        count += 1
+        return count
+
+    return inner
+
+
+# ══════════════ 5. *ARGS AND **KWARGS ══════════════
+
+# *args   → extra positional arguments as a tuple
+# **kwargs → extra keyword arguments as a dict
+def show(name, *args, **kwargs):
+    print("Name:", name)
+    print("Args:", args)
+    print("Kwargs:", kwargs)
+
+
+show("John", 2, 3, 4, fav_lang="Python", age=35)
+# → Name: John
+# → Args: (2, 3, 4)
+# → Kwargs: {'fav_lang': 'Python', 'age': 35}
+
+# ══════════════ 6. UNPACKING ══════════════
+
+# * spreads a list/tuple, ** spreads a dict.
 list1 = [1, 2, 3]
 list2 = [11, 22, 33, *list1]
-print(list2)
+print(list2)  # → [11, 22, 33, 1, 2, 3]
 
 dict1 = {"fav_lang": "Python", "age": 25}
 dict2 = {"age": 35}
-print({**dict1, **dict2})
+print({**dict1, **dict2})  # → {'fav_lang': 'Python', 'age': 35}

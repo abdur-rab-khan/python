@@ -1,43 +1,65 @@
 """
-🟡 A decorator is a function that takes another function as an argument and returns a function. It can return the same function, or a new function that wraps it.
-🟡 A Python decorator is just "syntactic sugar" for something we can do by hand. When we write @wrapperFn above a function, Python automatically passes that function to wrapperFn. So @wrapperFn above def innerFun is the same as innerFun = wrapperFn(innerFun). After that, we can add any extra work we need.
-🟡 The decorator must return a function, because after decoration the name innerFun points to whatever the decorator returned. So when we call innerFun(), we are calling the returned function. wrapperFn itself runs only once, at the time of decoration.
+DECORATORS — plain-words notes
 
-🔵 Simple wrapper function that takes a function and call that function directly.
-def wrapperFn(fn):
-    print(f"Trying to call {fn.__name__} function")
-    fn()
+A decorator is a function that takes another function and returns a new one.
 
-def innerFun():
-    print("This is inner function")
-
-wrapperFn(innerFun)
-
-🔵 What if, we want to pass arguments as well to the fn, we get the arguments we must have to return a function, that only took arguments and pass to fn.
-def wrapperFn(fn):
-    print(f"Trying to call {fn.__name__} function")
-
-    def cb(*args):
-        fn(*args)
-
-    return cb
-
-def innerFun(name):
-    print(f"Hello {name}!")
-
-fn = wrapperFn(innerFun)
-fn("Python")
+Quick contents: what it is, plain wrapper, wrapper with args, @wraps,
+               decorator with arguments, class decorator
 """
 
-# <---------------------------------> 🟡 DECORATOR WITHOUT ARGUMENTS <--------------------------------->
+# ══════════════ 1. WHAT IT REALLY IS ══════════════
 
-# 👉 Creating simple decorator function that takes a function as an argument and return that fn after printing these name
-from collections.abc import Callable
-from functools import wraps
+# @my_decorator
+# def hello(): ...
+#
+# is exactly the same as:
+# hello = my_decorator(hello)
+#
+# So the name "hello" now points at whatever my_decorator returned.
+
+# ══════════════ 2. A PLAIN WRAPPER ══════════════
+
+
+def wrapper_fn(fn):
+    print(f"Calling {fn.__name__}")
+    fn()  # call it right now
+
+
+def inner_fun():
+    print("This is inner")
+
+
+wrapper_fn(inner_fun)
+# → Calling inner_fun
+# → This is inner
+
+# ══════════════ 3. WRAPPER THAT PASSES ARGUMENTS ══════════════
+
+# 👉 To pass arguments through, the wrapper must RETURN a function.
+
+
+def with_args(fn):
+    def wrapper(*args, **kwargs):
+        print(f"Calling {fn.__name__}")
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+def greet(name):
+    print(f"Hello {name}")
+
+
+greet = with_args(greet)
+greet("Python")
+# → Calling greet
+# → Hello Python
+
+# ══════════════ 4. DECORATOR SYNTAX ══════════════
 
 
 def log(fn):
-    print(f"Trying to call {fn.__name__}")
+    print(f"Registering {fn.__name__}")
     return fn
 
 
@@ -47,13 +69,17 @@ def cb():
 
 
 cb()
+# → Registering cb
+# → Inner function
+# 👉 log runs ONCE, when cb is defined — not on every call.
 
-# <---------------------------------> 🟡 DECORATOR AND FN ARGUMENTS <--------------------------------->
+# ══════════════ 5. @wraps ══════════════
+
+# 👉 Without @wraps, the wrapper loses the original name and docstring.
+from functools import wraps
 
 
-# 👉 Creating another decorator that takes a function along with arguments and call the fn directly into the decorator function
-def outerFn(fn):
-    # 👉 Without "wraps", the returned wrapper loses the metadata (attributes) of the original function, like fn.__name__ and fn.__doc__.
+def outer_fn(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
         return fn(*args, **kwargs)
@@ -61,18 +87,20 @@ def outerFn(fn):
     return wrapper
 
 
-@outerFn
-def greetMe(firstName, lastName=""):
-    print(f"Hello {firstName} {lastName}")
+@outer_fn
+def greet_me(first_name, last_name=""):
+    """Greet someone."""
+    print(f"Hello {first_name} {last_name}")
     return "King"
 
 
-print(greetMe("Python"))
+print(greet_me("Python"))  # → Hello Python / King
 
-# <---------------------------------> 🟡 DECORATOR WITH ARGUMENTS <--------------------------------->
+# ══════════════ 6. DECORATOR WITH ARGUMENTS ══════════════
+
+# 👉 Needs one extra layer: the outer function takes the decorator's arguments.
 
 
-# 🟡 Passing arguments from decorator need one extra inner function for receiving the actual "callback function"
 def repeat(times):
     def decorator(fn):
         def wrapper(*args, **kwargs):
@@ -85,14 +113,18 @@ def repeat(times):
 
 
 @repeat(3)
-def sayHello(name, time=0):
+def say_hello(name, time=0):
     print(f"{time} -- Hello {name}")
 
 
-sayHello("Python")
+say_hello("Python")
+# → 0 -- Hello Python
+# → 1 -- Hello Python
+# → 2 -- Hello Python
 
+# ══════════════ 7. CLASS AS A DECORATOR ══════════════
 
-# <---------------------------------> 🟡 DECORATOR WITH CLASS <--------------------------------->
+from collections.abc import Callable
 
 
 class CountCalls:
@@ -100,17 +132,16 @@ class CountCalls:
         self.fn = fn
         self.count = 0
 
-    def __call__(self, *args, **kwds) -> None:
+    def __call__(self, *args, **kwargs) -> None:
         self.count += 1
-        print(f"Call number {self.count}")
-        return self.fn(*args, **kwds)
+        print(f"Call #{self.count}")
+        return self.fn(*args, **kwargs)
 
 
 @CountCalls
-def greetPython(name: str, age: int):
-    print(f"Your name is {name}, and age is {age} right???")
+def greet_python(name: str, age: int):
+    print(f"{name}, age {age}")
 
 
-greetPython("John", 14)
-greetPython("Charlie", 10)
-greetPython("Victor", 12)
+greet_python("John", 14)  # → Call #1 / John, age 14
+greet_python("Charlie", 10)  # → Call #2 / Charlie, age 10

@@ -1,11 +1,19 @@
 """
-🟡 A router is a mini app for one feature (users, accounts, ...) instead of
-   everything in main.py. Include it with app.include_router(router, prefix=...).
-🟡 Router-level dependencies (auth here) apply to every route inside.
-🟡 Dependency instances are per-request unless cached with @lru_cache.
+ROUTERS — plain-words notes
+
+A router is a mini app for one feature, instead of one giant main.py.
+
+Quick contents: APIRouter, include_router, router-level dependencies
 """
 
 from fastapi import APIRouter, Depends
+
+# ══════════════ 1. WHAT A ROUTER IS ══════════════
+
+# 👉 Group routes for one feature (users, accounts...).
+# 👉 Mount it with app.include_router(router, prefix="/users").
+# 👉 Dependencies on the router run for EVERY route inside it.
+# 👉 A dependency is created per request, unless cached with @lru_cache.
 
 router = APIRouter(prefix="/users", tags=["users"], dependencies=[Depends(get_admin)])
 

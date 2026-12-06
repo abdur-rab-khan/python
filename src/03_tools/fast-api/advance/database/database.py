@@ -1,6 +1,14 @@
 """
-SQLITE      -->     sqlite:///relative/path/to/database.db
-POSTGRES    -->     postgresql://[user[:password]@][host][:port][/dbname][?param1=value1&...]
+DATABASE (SQLModel) — plain-words notes
+
+Connect to a database and run CRUD + joins with SQLModel.
+
+Connection strings:
+    SQLite   -> sqlite:///relative/path/to/database.db
+    Postgres -> postgresql://[user[:password]@][host][:port][/dbname]
+
+Quick contents: engine, tables, seed, select, filter, update, delete,
+               joins, relationship loading
 """
 
 from sqlmodel import Session, SQLModel, col, create_engine, or_, select
@@ -14,17 +22,22 @@ postgres_url = "postgresql://postgres:abdul@localhost:5432"
 
 engine = create_engine(postgres_url, echo=True)
 
-# 🟡 Drop all tables (destructive)
+# ══════════════ 1. CREATE TABLES ══════════════
+
+# ❌ drop_all is destructive — it deletes every table.
 # SQLModel.metadata.drop_all(engine)
 
-# 🟡 Create all tables from the metadata
+# 👉 create_all makes missing tables. It does NOT change existing ones.
 SQLModel.metadata.create_all(engine)
 
+# ══════════════ 2. SEED DATA ══════════════
 
-# 👉 Seed data: session.add() + commit(); refresh() re-reads server-generated values
+# 👉 add() + commit(). refresh() re-reads server-generated values.
+
+
 def create_db_and_tables():
     with Session(engine) as session:
-        # 🟡 Seed users first (heroes need a user_id)
+        # 👉 Add users first (heroes need a user_id).
         user_1 = User(first_name="John", last_name="Doe", age=21)
         user_2 = User(first_name="Charlie", last_name="Jacob", age=25)
         user_3 = User(first_name="Abraham", last_name="Lincon", age=50)
@@ -34,7 +47,7 @@ def create_db_and_tables():
         session.add(user_3)
         session.commit()
 
-        # 🟡 Seed heroes linked to users
+        # 👉 Now add heroes linked to users.
         hero_1 = Hero(name="Deadpond", secret_name="Dive Wilson", user_id=user_1.id)
         hero_2 = Hero(
             name="Spider-Boy", secret_name="Pedro Parqueador", user_id=user_1.id
@@ -84,14 +97,15 @@ def create_db_and_tables():
         print("Hero 7 is created: ", hero_7)
 
 
-# 👉 How to select data
+# ══════════════ 3. SELECT ══════════════
+
+# 👉 select(Model) builds the query. session.exec() runs it.
+# 👉 .all() gives a list, .first() gives one row,
+#    .one() fails unless exactly one row matches.
+# 👉 offset() / limit() for pagination.
 def select_heros():
-    # 🟡 select(Model) builds the query, session.exec() runs it.
-    # 🟡 The result is iterable. .all() for a list, .first() for one row,
-    #    .one() fails unless exactly one row matches.
-    # 🟡 offset()/limit() for pagination.
     with Session(engine) as session:
-        # result = session.exec(select(Hero.name, Hero.age)) 👉 Select specific columns
+        # result = session.exec(select(Hero.name, Hero.age))   # pick columns
         result = session.exec(select(Hero))
 
         print("Result is: ", result.all())
@@ -100,11 +114,12 @@ def select_heros():
             print("Hero is: ", hero)
 
 
-# 👉 How to filter data
+# ══════════════ 4. FILTER ══════════════
+
+# 👉 Chained .where() calls are AND. Use or_() for OR.
+# 👉 Comparisons: >=, <=, ==, !=, in_([...]), is_not(None).
+# 👉 col() just helps the editor with type inference.
 def filter_heros():
-    # 🟡 Chained .where() calls are AND. Use or_() for OR.
-    # 🟡 Comparisons: >=, <=, ==, !=, in_([...]), is_not(None).
-    # 🟡 col() just helps the editor with type inference.
     with Session(engine) as session:
         result = session.exec(
             select(Hero)
@@ -115,28 +130,30 @@ def filter_heros():
         print("Filter Result is: ", [res.model_dump() for res in result])
 
 
-# 👉 How to update data
+# ══════════════ 5. UPDATE ══════════════
+
+# 👉 Fetch → change the object → commit → refresh.
 def update_date():
     with Session(engine) as session:
-        # 🟡 Fetch first, mutate the object, then commit.
         hero = session.exec(select(Hero).where(Hero.name == "Spider-Boy")).one()
         print("Before Update: ", hero.model_dump(), end="\n\n")
 
         hero.age = 22
 
-        # 🟡 add() marks it as updated on commit.
+        # 👉 add() marks it as changed for the commit.
         session.add(hero)
         session.commit()
 
-        # 🟡 refresh() re-reads the row after commit.
+        # 👉 refresh() re-reads the row after commit.
         session.refresh(hero)
 
         print("After Updating: ", hero.model_dump())
 
 
-# 👉 How to delete data
+# ══════════════ 6. DELETE ══════════════
+
+# 👉 Fetch first, then delete() and commit().
 def delete_data():
-    # 🟡 Fetch first, then session.delete() + commit().
     with Session(engine) as session:
         hero = session.exec(select(Hero).where(Hero.name == "Spider-Boy")).one()
         print("Before Deleting it: ", hero.model_dump(), end="\n\n")
@@ -145,12 +162,13 @@ def delete_data():
         session.commit()
 
 
-# 👉 Joining without Relationship
+# ══════════════ 7. JOIN WITHOUT RELATIONSHIP ══════════════
+
+# 👉 select(Hero, User).join(User) returns (hero, user) pairs.
+# 👉 Default join is inner: rows without a match are dropped.
+#    A left join keeps them, filling the other side with null.
 def connect_tables():
     with Session(engine) as session:
-        # 🟡 select(Hero, User).join(User) returns (hero, user) pairs.
-        # 🟡 Default join is inner: rows without a match are dropped.
-        #    A left join keeps them, filling the other side with null.
         heroes = session.exec(select(Hero, User).join(User)).all()
         print(
             "Heroes are: ",
@@ -162,14 +180,16 @@ def connect_tables():
         )
 
 
-# 🟡 Relationship() auto-populates related data, but lazily:
-#    touching hero.user fires one extra query per row (N + 1 problem).
+# ══════════════ 8. RELATIONSHIP LOADING ══════════════
+
+# 👉 Relationship() fills related data lazily:
+#    touching hero.user fires one extra query per row (the N + 1 problem).
 #
 # 🔵 Fixes:
-#    1. selectinload -> 2 queries: parents, then WHERE user_id IN (...)
-#       session.exec(select(Hero).options(selectinload(Hero.user))).all()
-#    2. joinedload -> 1 query with LEFT OUTER JOIN (needs .unique().all())
-#       session.exec(select(Hero).options(joinedload(Hero.user))).unique().all()
+#  1. selectinload → 2 queries: parents, then WHERE user_id IN (...)
+#     session.exec(select(Hero).options(selectinload(Hero.user))).all()
+#  2. joinedload → 1 query with LEFT OUTER JOIN (needs .unique().all())
+#     session.exec(select(Hero).options(joinedload(Hero.user))).unique().all()
 def auto_connect():
     with Session(engine) as session:
         hereos = session.exec(select(Hero))

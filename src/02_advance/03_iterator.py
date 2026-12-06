@@ -1,42 +1,52 @@
+"""
+ITERATORS — plain-words notes
+
+An iterator gives you one item at a time.
+A for loop keeps calling __next__ until StopIteration.
+
+Quick contents: what a for loop does, __iter__, __next__, StopIteration, __str__
+"""
+
+# ══════════════ 1. WHAT A FOR LOOP DOES ══════════════
+
+# for x in obj:
+#   1. calls iter(obj) once → gets an iterator
+#   2. calls next(iterator) again and again
+#   3. stops when next() raises StopIteration
+
+# ══════════════ 2. A CUSTOM ITERATOR ══════════════
+
+
 class LinkedList:
-    def __init__(self, val=0, next: LinkedList | None = None) -> None:
+    def __init__(self, val=0, next: "LinkedList | None" = None) -> None:
         self.val = val
         self.next = next
 
+    # iter(obj) calls this and expects an iterator back.
     def __iter__(self):
-        # node = self
-        # while node is not None:
-        #     yield node.val
-        #     node = node.next
         return LinkedListIterator(self)
 
-    # What to display when user uses print function
+    # print(obj) calls this.
     def __str__(self) -> str:
-        display_result: str = ""
-        display_result += "["
-
-        current_node = self
-        while current_node:
-            display_result += str(current_node.val)
-            if current_node.next:
-                display_result += ", "
-            current_node = current_node.next
-
-        display_result += "]"
-        return display_result
+        result = []
+        node = self
+        while node:
+            result.append(str(node.val))
+            node = node.next
+        return "[" + ", ".join(result) + "]"
 
 
 class LinkedListIterator:
-    def __init__(self, node: LinkedList | None = None) -> None:
+    def __init__(self, node: "LinkedList | None" = None) -> None:
         self.node = node
 
-    # 🟡 It's a function that returns current object, To call "__next__" once by one to get items one by one.
+    # An iterator must return itself.
     def __iter__(self):
         return self
 
-    # 🟡 __next__ is a function that calls again and again for getting items on by one and "StopIteration" to stop
+    # next() calls this until StopIteration.
     def __next__(self):
-        if self.node == None:
+        if self.node is None:
             raise StopIteration
         value = self.node.val
         self.node = self.node.next
@@ -44,10 +54,8 @@ class LinkedListIterator:
 
 
 l_list = LinkedList(1, LinkedList(2, LinkedList(3, LinkedList(4, LinkedList(5)))))
-print(
-    f"Sum of all numbers in linkedlist is {sum(l_list)}"
-)  # working because sum function needs a data-structure that have "iterator" under the hood.
-print(l_list)
+print(l_list)  # → [1, 2, 3, 4, 5]
+print(sum(l_list))  # → 15  (sum needs an iterator)
 
 for v in l_list:
-    print(v)
+    print(v)  # → 1 2 3 4 5

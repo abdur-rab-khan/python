@@ -1,39 +1,46 @@
 """
-🟡 1. Important Commands
+TYPE CHECKING — plain-words notes
 
-    ⭕ mypy:
-        1. uv add --dev mypy
-        2. mypy .                         [Check all files]
-        3. mypy --strict .                [Very strict mode]
+A type checker reads your type hints and warns when they don't match.
 
-    ⭕ pyright:
-        1. uv add --dev pyright
-        2. pyright                        [Check the project]
-
-    ⭕ Pyrefly:
-        1. uv add --dev pyrefly
-        2. pyrefly init                   [Create config, copies old mypy or pyright settings]
-        3. pyrefly check                  [Check the project]
-        4. pyrefly infer                  [Write type hints into files automatically]
-
-    ⭕ ty:
-        1. uvx ty check                   [Run without installing]
-        2. uv add --dev ty                [Install in the project]
-        3. ty check                       [Check the project]
-
-🟡 2. Type Hints You Should Know
-
-    1. def greet(name: str) -> str:       [Hints for input and output]
-    2. list[int], dict[str, int]          [Use built-in types, not typing.List]
-    3. int | None                         [Number or None, use this, not Optional]
-    4. Any                                [Means "skip checking", use it as little as possible]
-    5. # type: ignore                     [Skip one line]
-
-🟡 3. Run it Automatically
-
-    1. Editor     [Use only one checker in the editor, to avoid double errors]
-    2. CI         [Add these commands:]
-                    ruff check .
-                    ruff format --check .
-                    mypy .                [Or: pyrefly check / pyright / ty check]
+Quick contents: mypy, pyright, pyrefly, ty, type hints, automation
 """
+
+# ══════════════ 1. IMPORTANT COMMANDS ══════════════
+
+# mypy:
+#   uv add --dev mypy
+#   mypy .                check all files
+#   mypy --strict .       very strict mode
+#
+# pyright:
+#   uv add --dev pyright
+#   pyright               check the project
+#
+# pyrefly:
+#   uv add --dev pyrefly
+#   pyrefly init          create config (copies mypy/pyright settings)
+#   pyrefly check         check the project
+#   pyrefly infer         write type hints into files automatically
+#
+# ty:
+#   uvx ty check          run without installing
+#   uv add --dev ty       install in the project
+#   ty check              check the project
+
+# ══════════════ 2. TYPE HINTS YOU SHOULD KNOW ══════════════
+
+# def greet(name: str) -> str:   hints for input and output
+# list[int], dict[str, int]      use built-in types, not typing.List
+# int | None                     number or None (better than Optional)
+# Any                            means "skip checking" — use as little as possible
+# # type: ignore                 skip one line
+
+# ══════════════ 3. RUN IT AUTOMATICALLY ══════════════
+
+# Editor: use ONE checker, so you don't get double errors.
+#
+# CI:
+#   ruff check .
+#   ruff format --check .
+#   mypy .        # or: pyrefly check / pyright / ty check

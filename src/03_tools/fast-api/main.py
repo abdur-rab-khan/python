@@ -1,4 +1,5 @@
-from fastapi import FastAPI, Request
+from typing import Annotated, Literal
+from uuid import uuid4
 
 from fastapi import Cookie, FastAPI, HTTPException, Path, Query, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -6,8 +7,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, computed_field
 
+# ══════════════ 1. SHARED RESPONSE WRAPPER ══════════════
 
-# 👉 Generic Pydantic model used as a structured response wrapper.
+# 👉 Generic model: "T" is whatever data type you pass in.
+# 👉 Gives every response the same shape.
+
+
 class APIResponse[T = None](BaseModel):
     status_code: Annotated[int, Field(default=200, ge=200, le=599)]
     message: Annotated[str, Field(min_length=10, max_length=255)]
@@ -36,12 +41,16 @@ class FilterParams(BaseModel):
     tags: list[str] = []
 
 
-# 🟡 LIFESPAN: a function that runs on startup and, after `yield`, on shutdown.
-#    Useful e.g. for opening/closing a DB connection. Pass via FastAPI(lifespan=...).
+# ══════════════ 2. APP + LIFESPAN ══════════════
+
+# 👉 LIFESPAN: code before yield runs on startup, code after yield on shutdown.
+#    Great for opening and closing a DB connection.
+#    Pass it with FastAPI(lifespan=lifespan).
 app = FastAPI()
 
+# ══════════════ 3. CORS MIDDLEWARE ══════════════
 
-# 🟡 CORS middleware
+# 👉 Lets the browser call this API from another origin.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000"],
@@ -50,8 +59,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ══════════════ 4. CUSTOM MIDDLEWARE ══════════════
 
-# 🟡 Custom middleware: runs for every request. Here we attach a request id that routes can read.
+# 👉 Runs for every request. Here we attach a request id routes can read.
+
+
 @app.middleware("http")
 async def request_id_middleware(request: Request, call_next):
     request_id = uuid4().hex
@@ -60,32 +72,35 @@ async def request_id_middleware(request: Request, call_next):
     # call_next runs the actual route
     response = await call_next(request)
 
-    # Attach the id to the response header
+    # attach the id to the response
     response.headers["X-Request-ID"] = request_id
     return response
 
 
-# 🟡 Include routers
+# ══════════════ 5. INCLUDE ROUTERS ══════════════
+
 from .others.routers import user
 
 app.include_router(user.router)
 
+# ══════════════ 6. ERROR HANDLING ══════════════
 
-# <------------------------------------------> ERROR HANDLING <------------------------------------------>
-# 👉 Throw errors with HTTPException — FastAPI handles them automatically.
-# 👉 Override the default responses with @app.exception_handler(SomeError) so every error has the same shape.
+# 👉 Raise errors with HTTPException — FastAPI handles them automatically.
+# 👉 @app.exception_handler(Error) overrides the default response shape.
+
+
 @app.exception_handler(RequestValidationError)
 async def handle_request_validation_error(_, exc: RequestValidationError):
 
     error_details = []
     for error in exc.errors():
-        # e.g, "body -> age: input should be valid number"
+        # e.g. "body -> age: input should be a valid number"
         location = " -> ".join(loc for loc in error["loc"])
         error_details.append(f"{location}: {error['msg']}")
 
     error_message = "Validation Failed: " + "; ".join(error_details)
 
-    # Force to strict to match APIResponse schema validation
+    # Keep the message long enough to match APIResponse validation.
     response_body = APIResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, message=error_message
     )
@@ -106,14 +121,15 @@ async def handle_http_exception(_, exc: HTTPException):
 
 @app.get("/")
 async def root(request: Request):
-    # 🟡 Directly accessing from the request which is attached by the middleware
+    # 👉 The middleware put this on request.state.
     return {"hello": "Python", "request_id": request.state.request_id}
-<<<<<<< HEAD
 
 
-# <------------------------------------------> 1. PATH PARAMS <------------------------------------------>
-# 👉 Path params are inferred from the arg name and validated by type (pydantic under the hood).
-# 👉 Add validation with Path() / Query() inside Annotated.
+# ══════════════ 7. PATH PARAMS ══════════════
+
+
+# 👉 {name} in the path + a matching argument. Type hint does the validation.
+# 👉 Add rules with Path() / Query() inside Annotated.
 @app.get("/items/{item_id}")
 async def get_items(
     item_id: Annotated[
@@ -127,9 +143,11 @@ async def get_items(
     )
 
 
-# <------------------------------------------> 2. QUERY PARAMS <------------------------------------------>
-# 👉 Non-path args become query params, validated the same way (Annotated[type, Query(...)]).
-# 👉 Group related queries into a Pydantic model and declare it with Annotated[Model, Query()].
+# ══════════════ 8. QUERY PARAMS ══════════════
+
+
+# 👉 Non-path arguments become query params.
+# 👉 Group related ones in a model: Annotated[Model, Query()].
 @app.put("/items", status_code=201)
 async def put_items(
     item_id: str,
@@ -144,23 +162,30 @@ async def put_items(
     }
 
 
-# <------------------------------------------> 3. REQUEST BODY <------------------------------------------>
-# 👉 dict / list / Pydantic args are inferred as the request body and validated automatically.
-# 👉 For primitive bodies use Annotated[type, Body()]. Multiple models arrive nested: {"item": ..., "user": ...}.
+# ══════════════ 9. REQUEST BODY ══════════════
+
+
+# 👉 dict / list / pydantic arguments come from the request body.
+# 👉 Primitive bodies need Annotated[type, Body()].
+# 👉 Multiple models arrive nested: {"item": ..., "user": ...}.
 @app.post("/items")
 async def create_item(item: Item):
     return item.model_dump(exclude={"price"})
 
 
-# <------------------------------------------> 4. COOKIES <------------------------------------------>
-# 👉 Cookies and headers inject the same way: Annotated[str, Cookie()] / Header().
-# 👉 Can also be grouped into a Pydantic model with validation.
+# ══════════════ 10. COOKIES ══════════════
+
+
+# 👉 Cookies and headers inject the same way:
+#    Annotated[str, Cookie()] / Annotated[str, Header()].
 @app.get("/cookies")
 async def get_cookies(cookie: Annotated[str, Cookie()]):
     return {"cookie": cookie}
 
 
-# <------------------------------------------> 5. RESPONSE MODEL <------------------------------------------>
+# ══════════════ 11. RESPONSE MODEL ══════════════
+
+# 👉 response_model validates and filters the returned data.
 from .others.models.user import BaseUser, UserCreate
 
 
@@ -170,5 +195,3 @@ def create_user(user: UserCreate):
     return APIResponse[BaseUser](
         status_code=201, message="User is created successfully", data=new_user
     )
-=======
->>>>>>> bbbcfe5402ea6a6b1533556011f4966188fc2d53

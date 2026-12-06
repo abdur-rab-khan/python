@@ -1,9 +1,21 @@
+"""
+QUERY PARAMS — plain-words notes
+
+Arguments that are NOT in the path become query params (?key=value).
+
+Quick contents: Query validation, grouping params in a model
+"""
+
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 query_router = APIRouter()
+
+# ══════════════ 1. GROUPING QUERY PARAMS ══════════════
+
+# 👉 Group related query params in a pydantic model.
 
 
 class FilterParams(BaseModel):
@@ -13,10 +25,12 @@ class FilterParams(BaseModel):
     tags: list[str] = []
 
 
-# 👉 FastAPI automatically infer "Query Params", after "Path Params" and "Body".
-# 👉 We can annotate the "Query Params" using "Query" function and also put the validation logic
-# 👉 We can also combine the related query params with annotate and "Query" function, it's important to provide "Query" in the annotated
-#    this is how fastAPI will infer it.
+# ══════════════ 2. USING THEM ══════════════
+
+# 👉 FastAPI infers query params from arguments that are not path params.
+# 👉 Annotate with Query() to add validation.
+# 👉 To group them, pass the model as Annotated[FilterParams, Query()].
+#    The Query() marker is required, or FastAPI treats it as a body.
 @query_router.put("/items", status_code=201)
 async def put_items(
     item_id: str,

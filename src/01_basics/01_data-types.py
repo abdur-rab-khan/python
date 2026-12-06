@@ -1,33 +1,31 @@
 """
-🟡 Important Datatype in Python
-    1. Number
-    2. String
-    3. List
-    4. Dict
-    5. Tuple
-    6. Set
+DATA TYPES — plain-words notes
 
-🟡 Cools features of python
-    1. ** --> Use to directly find power of any number
-    2. Repetition (*) --> Can be use for multiplication or for repeating "string", "list" n times
-    3. Slicing [start:end] --> Simplest way to slice things like "string", "list" and also support -1 indexing.
+The core types you use every day.
+Mutable (can change):   list, dict, set
+Immutable (can't change): number, string, tuple
 
-🟡 Different behaviour in Python
-    1. "==" and "is" -> these two operator use for equality check, "==" checks the content but "is" checks where both are pointing to same memory location.
+Quick contents: variables, numbers, strings, lists, comprehensions,
+               dicts, sets, tuples, == vs is
 """
 
+# ══════════════ 1. VARIABLES ══════════════
 
-# 🟡 Declaring a variable in Python
-
+# No keyword needed. Just name = value.
 var1 = 50
-# := used to define variable and return the value at the same time useful in "if", "while" statement where we can pass by value by declaring it.
-while var2 := input("Enter: ") != "":
-    var2 = False
 
-# <-------------------------------------------> Data Types <------------------------------------------->
-from copy import deepcopy
+# := (walrus) creates a variable and returns its value in one step.
+# Useful inside if / while.
+# while (var2 := input("Enter: ")) != "":
+#     print("You typed:", var2)
 
-# ⭕ 1. Number Data Type, number in python is immutable, you can't change them
+# 👉 "==" compares values. "is" asks "same object in memory?".
+print([1, 2] == [1, 2])  # → True
+print([1, 2] is [1, 2])  # → False
+
+# ══════════════ 2. NUMBERS ══════════════
+
+# Numbers are immutable. Assigning creates a NEW object.
 x = 20
 y = 50
 
@@ -35,179 +33,140 @@ a = 20
 b = a
 a = 50
 
-# 👉 It's because of, after redeclaring a with 50 for 50 python creates new memory block and b will still point to that memory block where "a = 20"
-# 👉 But it's not a case with mutable types, they just point by reference mean updating first will gonna effect on second.
-print(a)  # 50
-print(b)  # 20
+# 👉 a = 50 points "a" at a new number. b still points at 20.
+print(a)  # → 50
+print(b)  # → 20
 
-print("Multiplication of ", x, " and ", y, " is: ", x * y)
+print("Multiplication:", x * y)  # → Multiplication: 1000
 
-# ** can be use to directly find the power of any number
-print("Square of 4 is: ", 4**2)
+# ** is power
+print("Square of 4:", 4**2)  # → Square of 4: 16
 
-# ❌ It's not possible in python, like in js using var
+# ❌ No hoisting like JS "var". Define before use.
 # print(z)
-# z = 90
+# z = 90   # this errors
 
-# 👉 String representation, "50" will gonna repeat two times, it's won't automatically convert into number like in js.
+# String * number repeats the string (it does NOT auto-convert like JS).
 string_num = "50"
-print(string_num * 2)  # 5050
-print(
-    int(string_num) * 2
-)  # 100, explicit type casting "int" convert "50" into number 50
-# float -> converts into floating point number
+print(string_num * 2)  # → 5050
+print(int(string_num) * 2)  # → 100  (int() converts "50" to 50)
 
-# 👉 Getting a type of any variable
-print(type(string_num))  # <class str>
-print(type(string_num) == str)  # true
+# type() tells you what something is
+print(type(string_num))  # → <class 'str'>
+print(type(string_num) == str)  # → True
 
-# Converting string char into ascii
-character = "a"
-print("ASCII of a is: ", ord(character))
+# ord() gives the ASCII code of a character
+print("ASCII of a:", ord("a"))  # → ASCII of a: 97
 
-# <------------------------------------------------------> END <------------------------------------------------------>
+# ══════════════ 3. STRINGS ══════════════
 
-# ⭕ 2. String Data Type
-
-# 👉 It's possible to make string using both '' (single quote) and "" (double quote)
+# '' and "" both work the same.
 singleStr = "Hello Python"
 doubleStr = "Hello String"
+print(singleStr + doubleStr)  # → Hello PythonHello String
 
-print(singleStr + doubleStr)  # String concatenation
-
-# 👉 "\" precede to write escape like "\t (for tabs space)", "\n (for new line)", "("\"Python\", is good") -> Quote the string"
+# \ is for escapes: \t tab, \n new line, \" quote
 str1 = 'C:\t Hello "Python", how are you!'
 print(str1)
 
-str2 = r"C:\home\name\t\x"  # Since "\" used to write escape but using "r" we can say python to ignore "escape" just thing as raw string
-print(str2)  # C:\home\name\t\x
+# r"" (raw string) keeps backslashes as-is, no escapes.
+str2 = r"C:\home\name\t\x"
+print(str2)  # → C:\home\name\t\x
 
-# * and + is used for repeating and concatenating the string
-greet = "Hello "
+# * repeats, + joins
+print("Hello " * 3 + "Python")  # → Hello Hello Hello Python
+
 name = "Python"
-print(greet * 3 + name)
 
-# 👉 Indexing, used to obtain particular element using the index number.
-print(name[0])  # P
+# Indexing starts at 0
+print(name[0])  # → P
 
-# 👉 Slicing, used to sequence of character via start and end index (name[start:end]).
-"""
-+---+---+---+---+---+---+
- | P | y | t | h | o | n |
- +---+---+---+---+---+---+
- 0   1   2   3   4   5   6
--6  -5  -4  -3  -2  -1
-"""
-print(name[0:2])  # Py
-print(name[2:4])  # th
-print(name[:2])  # "Py", We can skip start index, and python will assume 0
-print(name[2:])  # "thon", We can also skip end index, and python will assume last index
-print(name[-1])  # "n", last index
-print(name[-2])  # o, second last index
+# Slicing name[start:end] — "end" is NOT included
+print(name[0:2])  # → Py
+print(name[2:4])  # → th
+print(name[:2])  # → Py   (start defaults to 0)
+print(name[2:])  # → thon (end defaults to last)
+print(name[-1])  # → n    (last char)
+print(name[-2])  # → o    (second last char)
 
-# 👉 len function used to used the size of name
-print("Size of name is: ", len(name))
+print("Size:", len(name))  # → Size: 6
 
-print("123".isalnum())
-print("abc".isalpha())
+print("123".isalnum())  # → True
+print("abc".isalpha())  # → True
 
-# <------------------------------------------------------> END <------------------------------------------------------>
+# ══════════════ 4. LISTS ══════════════
 
-# ⭕ 3. List (Array) Data Type
+# Lists are mutable. Two names can point to the SAME list.
+list_a = [1, 2, 3, 4]
+list_b = list_a
+
+print(list_a)  # → [1, 2, 3, 4]
+list_a[0] = 10
+print(list_b)  # → [10, 2, 3, 4]  (same list!)
+
+# 👉 Reassigning list_a makes a NEW list. list_b keeps the old one.
+list_a = [100, 200, 300, 400]
+print(list_a)  # → [100, 200, 300, 400]
+print(list_b)  # → [10, 2, 3, 4]
 
 squares: list[int] = [2, 4, 8, 16, 32]
 cubes: list[int] = [1, 8, 27, 65, 25]
 
-list_a = [1, 2, 3, 4]
-list_b = list_a
+# Indexing, slicing, + and * work like strings.
+print(squares[0])  # → 2
+print(squares[1:3])  # → [4, 8]
+print(squares[1:])  # → [4, 8, 16, 32]
+print(squares + cubes)  # → [2, 4, 8, 16, 32, 1, 8, 27, 65, 25]
+print(squares * 2)  # → [2, 4, 8, 16, 32, 2, 4, 8, 16, 32]
 
-# 👉 Since, list and dict are mutable "list_b" is just point by reference to "list_a"
-print(list_a)  # [1, 2, 3, 4]
-list_a[0] = 10
-print(list_b)  # [10, 2, 3, 4]
-
-# 👉 Now, since we redeclare list_b will remain same just for list_a will point to brand new memory location
-list_a = [100, 200, 300, 400]
-print(list_a)
-print(list_b)
-
-# 🟡 Indexing, Slicing, Concatenation (+), Repetition (*) is also allowed with list as well
-print("Squares: ", squares)
-
-print(squares[0])  # 2
-print(squares[1:3])  # [4, 8]
-print(squares[1:])  # [4, 8, 16, 32]
-
-# 👉 Concatenating two lists
-print(squares + cubes)  # [2, 4, 8, 16, 32, 1, 8, 27, 65, 25]
-
-# 👉 Make single list by repeating the squares list two times
-print(squares * 2)  # [2, 4, 8, 16, 32, 2, 4, 8, 16, 32]
-
-# 🟡 Common list methods
-squares.append(2**6)  # Used to insert 2 ** 6 = 64 into the list
-
-# 👉 Used to extend the current list from an iterable like (list, set, tuple, dict (keys))
-squares.extend((11, 22, 33))
+# Common methods
+squares.append(2**6)  # add ONE item to the end
+squares.extend((11, 22, 33))  # add MANY items (list, tuple, set...)
 squares.extend({1000, 2000, 3000})
 print(squares)
 
-squares.pop()  # Removes the index value, default is last index, ❌ Raise "IndexError" exception if not found
-squares.remove(
-    3000
-)  # Removes the first occurrence of a value, ❌ Raise "ValueError" exception if not found
-squares.sort(
-    reverse=False  # Default is smaller to large, but using reverse "True" we can do large to smaller
-)  # Used to sort
+squares.pop()  # remove last item (or by index) — ❌ IndexError if missing
+squares.remove(3000)  # remove first match by value — ❌ ValueError if missing
+squares.sort(reverse=False)  # small → large (True for large → small)
 
 squares_string = " - ".join(str(num) for num in squares)
-print(squares_string)  # 2 - 4 - 8 - 11 - 16 - 22 - 32 - 33 - 64 - 1000
+print(squares_string)  # → 2 - 4 - 8 - 11 - 16 - 22 - 32 - 33 - 64 - 1000
 
-# 👉 Shallow copy and Deep Copy
-sqr_copy = squares.copy()  # It's a shallow copy
-sqr_deepcopy = deepcopy(squares)  # It's a deep-copy
+# 👉 copy() = shallow copy — inner objects are still shared.
+# 👉 deepcopy() = full independent copy.
+from copy import deepcopy
 
-# 🟡 List Comprehensions, use to create new list where each element is the result of some operations of another list of iterable (list, set, tuple and dict)
-sqr = [
-    num**2 for num in range(2, 11)
-]  # Range function used to generate sequence of integer, range(start, end, step)
-print("Square: ", sqr)
+sqr_copy = squares.copy()
+sqr_deepcopy = deepcopy(squares)
 
-# 👉 It's similar to nested loop for each
-# 🟡 Think of it like "(x, y)" will run at the end once very condition is satisfied, look at below how it run.
-# 🟡 for x in num1 --> run after condition (x != 3) if true then --> for y in num2 --> run after condition (x != y) if this true then "(x, y)" will run.
-#
-# llll = []
-# for x in num1:
-#     if x != 3:
-#         for y in num2:
-#             if x != y:
-#                 llll.append((x, y))
-#
+# ══════════════ 5. LIST COMPREHENSION ══════════════
+
+# Build a new list from an iterable in one line.
+sqr = [num**2 for num in range(2, 11)]
+print(sqr)  # → [4, 9, 16, 25, 36, 49, 64, 81, 100]
+
+# Nested comprehension = nested loops, written left to right.
 num1 = [1, 2, 3]
 num2 = [2, 1, 4]
-nested_list = [
-    (x, y) for x in num1 if x != 3 for y in num2 if x != y
-]  # [(1, 3), (1, 4), (2, 3), (2, 1), (2, 4), (3, 1), (3, 4)]
-print(nested_list)
+nested_list = [(x, y) for x in num1 if x != 3 for y in num2 if x != y]
+print(nested_list)  # → [(1, 2), (1, 4), (2, 1), (2, 4)]
 
-# 👉 Nested matrix
+# Transpose a matrix
 matrix = [
     [1, 2, 3, 4],
     [5, 6, 7, 8],
     [9, 10, 11, 12],
 ]
+print([[row[i] for row in matrix] for i in range(len(matrix[0]))])
+# → [[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
 
-print([[row[i] for row in matrix] for i in range(len(matrix))])
-
+# enumerate() gives index + value together
 for i, value in enumerate(["Hello", "World", "Python"]):
-    print(f"Index: {i}, value: {value}")
+    print(f"{i}: {value}")
 
-# <------------------------------------------------------> END <------------------------------------------------------>
+# ══════════════ 6. DICTS ══════════════
 
-# ⭕ 4. Dict is a hashmap data structure in python
-
-# 👉 It's a key value pair data structure, key can be any immutable data type like (number, string and tuple)
+# Key → value pairs. Keys must be immutable (number, string, tuple).
 my_dict = {
     "name": "Python",
     "age": 35,
@@ -217,53 +176,40 @@ my_dict = {
 
 print(my_dict.keys())
 print(my_dict.values())
+print(my_dict.get("name"))  # → Python
+print(my_dict[("key1", "key2", "key3")])  # → Tuple type
 
-print("Value of name is: ", my_dict.get("name"))
-print("Value of name is: ", my_dict[("key1", "key2", "key3")])
-
-# items() returns the set-like data structure
+# items() gives key + value together
 for key, value in my_dict.items():
-    print(f"Key is: {key}, value is: {value}")
+    print(f"{key} = {value}")
 
 my_dict.update({"name": "Python3"})
 
-# <------------------------------------------------------> END <------------------------------------------------------>
+# ══════════════ 7. SETS ══════════════
 
-# ⭕ 5. Set in python is unordered collection of elements with no duplicates and math operations like "union", "intersection", "difference" etc
+# Unordered, no duplicates. Great for fast membership checks.
 bucket = {"apple", "orange", "pears"}
+print("apple" in bucket)  # → True  (O(1) lookup)
 
-print("Is apple is there: ", "apple" in bucket)  # o(1) for access
+# ══════════════ 8. TUPLES ══════════════
 
-# <------------------------------------------------------> END <------------------------------------------------------>
+# Immutable, so safe to use as dict keys.
+tup1 = "a", "b", "c", "d"  # parentheses not needed
+tup2 = ("a", "b", "c", "d")  # same thing
+print(tup1)  # → ('a', 'b', 'c', 'd')
 
-# ⭕ 6. Tuple Data Type, it's non-mutable data structure, that's why it's good for using tuple as a key in dict
+# ❌ tup1[0] = "55"  → error, tuples can't change
 
-tup1 = "a", "b", "c", "d"  # First way using "," separated to create tuple
-print(tup1)
-
-tup2 = ("a", "b", "c", "d")  # Using parentheses
-print(tup2)
-
-# tup1[0] = "55", you can't do that.
-
-# 👉 Packing an unpacking elements
-a = 55
-b = 66
-c = 88
-d = [1, 2, 3, 4]
-
+# Packing: collect values into one tuple
+a, b, c, d = 55, 66, 88, [1, 2, 3, 4]
 abc_pack = a, b, c, d
-print(abc_pack)
 
-# 👉 Reassigning 'a' doesn't change the tuple because integers are immutable (a now points to a new number).
-# 👉 Modifying 'd' changes the tuple because lists are mutable, and the tuple just holds a reference to that list.
+# 👉 Changing a number doesn't affect the tuple (it's a new object).
+# 👉 Changing the list inside DOES show up (the tuple holds that same list).
 a = 44
 d[0] = 88
-print(abc_pack)
+print(abc_pack)  # → (55, 66, 88, [88, 2, 3, 4])
 
-
-# 👉 Unpacking
+# Unpacking: split a tuple back into variables
 a1, b2, c2, d2 = abc_pack
-print(a1, " ", b2, " ", c2, " ", d2)
-
-# <------------------------------------------------------> END <------------------------------------------------------>
+print(a1, b2, c2, d2)  # → 55 66 88 [88, 2, 3, 4]

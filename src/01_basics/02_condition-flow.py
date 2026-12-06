@@ -1,77 +1,84 @@
+"""
+CONDITION FLOW — plain-words notes
+
+How Python makes decisions and repeats work: if, match, for, while.
+
+Quick contents: if/elif/else, and/or/not, match, for, zip, while, enumerate
+"""
+
+# ══════════════ 1. IF / ELIF / ELSE ══════════════
+
 a = 55
 b = 66
 
-# 🟡 Basic if elif else Statement
 if a == b:
-    print(f"{a} and b is same")
+    print("a and b are same")
 elif a > b:
-    print(f"{a} is greater than {b}")
+    print("a is greater")
 else:
-    print(f"{a} is smaller than {b}")
+    print("a is smaller")  # → a is smaller
 
-
-# 👉 We can use "and", "or" and "not" at the place of "&&" "||" and "!"
-# 👉 While still in python you can use "&&", "||" but you can't use "!" you must have to use "not" instead
+# 👉 Use "and", "or", "not" instead of &&, ||, !
 is_true = True
+
 if is_true and a < b:
-    print("Yes it's matched the condition")
+    print("matched")  # → matched
 
 if not is_true or a != b:
-    print(f"{a} {b} is not equal or is_true is false")
+    print("is_true is false, or a != b")  # → prints
 
-# 🟡 Match case statement
-# if (day := input("Enter your day: ")) != "" and day.isdigit():
-#     match int(day):
-#         case 1:
-#             print("Monday")
-#         case 2:
-#             print("Tuesday")
-#         case 3:
-#             print("Wednesday")
-#         case 4:
-#             print("Thursday")
-#         case _:
-#             print("Not implemented yet")
-# else:
-#     print("Invalid input")
+# ══════════════ 2. MATCH (like switch) ══════════════
 
+# day = input("Enter day number: ")
+# match int(day):
+#     case 1:
+#         print("Monday")
+#     case 2:
+#         print("Tuesday")
+#     case 3:
+#         print("Wednesday")
+#     case _:
+#         print("Not handled")   # _ = default
 
-# 🟡 Looping in Python
+# ══════════════ 3. FOR LOOP ══════════════
 
-# 👉 It returns sequence of number from start to end with steps, reversed just reverse the number
+# range(start, end, step) — "end" is NOT included.
+# reversed() flips the order.
 for i in reversed(range(1, 11)):
-    print(i, end=" ")
-print(end="\n\n")
+    print(i, end=" ")  # → 10 9 8 7 6 5 4 3 2 1
+print()
 
+# zip() pairs items from two lists
 questions = ["name", "quest", "favorite color"]
 answers = ["lancelot", "the holy grail", "blue"]
-for q, a in zip(questions, answers):
-    print(f'Question is: "{q}" and answer is: "{a}"')
 
+for q, a in zip(questions, answers):
+    print(f"{q} → {a}")
+
+# ══════════════ 4. WHILE LOOP ══════════════
 
 i = 5
 while i >= 0:
-    print(i, end=" ")
+    print(i, end=" ")  # → 5 4 3 2 1 0
     i -= 1
-print(end="\n\n")
+print()
 
-# 👉 Loop in list, with and without indexing
+# ══════════════ 5. LOOPING OVER COLLECTIONS ══════════════
+
+# List: items only
 for val in ["apple", "banana", "mango"]:
-    print(val, end=" ")
+    print(val, end=" ")  # → apple banana mango
+print()
 
-print(end="\n\n")
-
+# List: index + item
 for idx, val in enumerate(["apple", "banana", "mango"]):
-    print(f"Index: {idx}, value: {val}")
+    print(f"{idx}: {val}")
 
-
-# 👉 Loop in dict
+# Dict: keys only
 dict1 = {"name": "Python", "age": 35}
-
-# 👉 Just iterate on the dict key
 for key in dict1:
-    print(f"Key is: {key}")
+    print(key)  # → name, then age
 
-# 👉 Iterating through key, value at the same time
+# Dict: key + value together
 for key, val in dict1.items():
-    print(f"Key {key}, Value {val}")
+    print(f"{key} = {val}")

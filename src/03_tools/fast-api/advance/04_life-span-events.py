@@ -1,5 +1,14 @@
-# 🟡 "LIFESPAN": In the first API, we can provide a lifespan function that will run once the
-#                application starts, and it will also run a piece of code once the application closes.
-#                It is really important for calling a database, where we need to start the database once
-#                the application runs, and we will use `yield`. The piece of code after the `yield` will
-#                run once the application stops.
+"""
+LIFESPAN — plain-words notes
+
+A lifespan function runs code on startup and on shutdown.
+
+Quick contents: startup, yield, shutdown
+"""
+
+# ══════════════ 1. HOW IT WORKS ══════════════
+
+# 👉 Code BEFORE yield runs once when the app starts.
+# 👉 Code AFTER yield runs once when the app stops.
+# 👉 Pass it with FastAPI(lifespan=lifespan).
+# 👉 Great for opening and closing a database connection.
