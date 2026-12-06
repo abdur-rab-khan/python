@@ -14,17 +14,17 @@ postgres_url = "postgresql://postgres:abdul@localhost:5432"
 
 engine = create_engine(postgres_url, echo=True)
 
-# 🟡 Drop everything before creating any database tables
+# 🟡 Drop all tables (destructive)
 # SQLModel.metadata.drop_all(engine)
 
-# 🟡 It's use to create all the tables, and it must run after the code "create tables"
+# 🟡 Create all tables from the metadata
 SQLModel.metadata.create_all(engine)
 
 
-# 👉 This is how we create table using SQLModel
+# 👉 Seed data: session.add() + commit(); refresh() re-reads server-generated values
 def create_db_and_tables():
     with Session(engine) as session:
-        # 🟡 Let's add all the users into the database first
+        # 🟡 Seed users first (heroes need a user_id)
         user_1 = User(first_name="John", last_name="Doe", age=21)
         user_2 = User(first_name="Charlie", last_name="Jacob", age=25)
         user_3 = User(first_name="Abraham", last_name="Lincon", age=50)
@@ -34,7 +34,7 @@ def create_db_and_tables():
         session.add(user_3)
         session.commit()
 
-        # 🟡 Let's add all the heroes into the database with users as well
+        # 🟡 Seed heroes linked to users
         hero_1 = Hero(name="Deadpond", secret_name="Dive Wilson", user_id=user_1.id)
         hero_2 = Hero(
             name="Spider-Boy", secret_name="Pedro Parqueador", user_id=user_1.id
@@ -84,43 +84,27 @@ def create_db_and_tables():
         print("Hero 7 is created: ", hero_7)
 
 
-# 👉 This is how we select data from the table
+# 👉 How to select data
 def select_heros():
-    # 🟡 For Selecting the "Hero" from the database, we need to pass the model directly to select
-    #    function.
-    # 🟡 It will automatically know where i need to select, it's just a query for running that
-    #    query it needs "database engine" for that we need to use "session" that uses to query from
-    #    the database.
-    # 🟡 The result it provides after running the ".exec" is an """Iterable Object""" and we can
-    #     iterate using "for" loop.
-    # 🟡 But for getting full result instead of an """Iterable Object""" we need to use
-    #    "result.all()" similar to "result.all()" we also have "result.first()" for getting the
-    #    first result.
-    # 🟡 There might be a case where we just need to have only single row for that case we use
-    #     ".one()" in this case more than one row exists than it don't return anything
-    # 🟡 We can use "offset()" and "limit()" for pagination
+    # 🟡 select(Model) builds the query, session.exec() runs it.
+    # 🟡 The result is iterable. .all() for a list, .first() for one row,
+    #    .one() fails unless exactly one row matches.
+    # 🟡 offset()/limit() for pagination.
     with Session(engine) as session:
-        # result = session.exec(select(Hero.name, Hero.age)) 👉 For Selecting particular column from the table
+        # result = session.exec(select(Hero.name, Hero.age)) 👉 Select specific columns
         result = session.exec(select(Hero))
 
-        # Printing result as list of Hero
         print("Result is: ", result.all())
 
-        # Looping to each item of the result
         for hero in result:
             print("Hero is: ", hero)
 
 
-# 👉 This is how we filter the data from the table
+# 👉 How to filter data
 def filter_heros():
-    # 🟡 For filtering something we need to use ".where()" and in the return it again return ".where()"
-    #    which is use to write multiple ".where" that become "AND" like "name = 'Deapond' and age >= 45'
-    # 🟡 For having "OR" operation between two condition we need to use "or_" function for all pass
-    #    all the condition required
-    # 🟡 For comparison in sql model we can simply use, ">=", "<=", "==", "!=" and "in_"
-    #    ".where(col(Hero.name).in_(['Deadpond', 'Ratman']))"
-    # 🟡 We use "col()" method so that the editor simply understand what we are doing and it simply
-    #    infer it.
+    # 🟡 Chained .where() calls are AND. Use or_() for OR.
+    # 🟡 Comparisons: >=, <=, ==, !=, in_([...]), is_not(None).
+    # 🟡 col() just helps the editor with type inference.
     with Session(engine) as session:
         result = session.exec(
             select(Hero)
@@ -131,31 +115,28 @@ def filter_heros():
         print("Filter Result is: ", [res.model_dump() for res in result])
 
 
-# 👉 This is how we handle update using SQLModel
+# 👉 How to update data
 def update_date():
     with Session(engine) as session:
-        # 🟡 To update first we need to fetch the data and than directly update to the hero object
-        #     after that we just commit it
+        # 🟡 Fetch first, mutate the object, then commit.
         hero = session.exec(select(Hero).where(Hero.name == "Spider-Boy")).one()
         print("Before Update: ", hero.model_dump(), end="\n\n")
 
         hero.age = 22
 
-        # 🟡 After adding this hero SQLModel will simply update it
+        # 🟡 add() marks it as updated on commit.
         session.add(hero)
         session.commit()
 
-        # 🟡 After updating ("committing") if you want to get the data that begin updated you need to
-        #    refresh it.
+        # 🟡 refresh() re-reads the row after commit.
         session.refresh(hero)
 
         print("After Updating: ", hero.model_dump())
 
 
-# 👉 This is how we delete the data using SQLModel
+# 👉 How to delete data
 def delete_data():
-    # 🟡 To delete first we need to fetch the data and than using "session.delete(hero)" we just delete
-    #     it and than commit it.
+    # 🟡 Fetch first, then session.delete() + commit().
     with Session(engine) as session:
         hero = session.exec(select(Hero).where(Hero.name == "Spider-Boy")).one()
         print("Before Deleting it: ", hero.model_dump(), end="\n\n")
@@ -164,14 +145,12 @@ def delete_data():
         session.commit()
 
 
-# 👉 This is how we connect two tables using SQLModel
+# 👉 Joining without Relationship
 def connect_tables():
     with Session(engine) as session:
-        # 🟡 Simple query for connecting two tables using ".join()" method
-        # 🟡 "DOSE 1": When joining a table it make imaginary table at right side and by default joins
-        #               in SQL are "right-join" mean only data will show that have
-        # 🟡 "DOSE 2": In "left-join" it includes everything even they don't have any right matching
-        #               row, it just give null to each field
+        # 🟡 select(Hero, User).join(User) returns (hero, user) pairs.
+        # 🟡 Default join is inner: rows without a match are dropped.
+        #    A left join keeps them, filling the other side with null.
         heroes = session.exec(select(Hero, User).join(User)).all()
         print(
             "Heroes are: ",
@@ -183,17 +162,14 @@ def connect_tables():
         )
 
 
-# 🟡 Let's how """Relationship""" is working:
-#       1. But with relationship, it does not directly connect two tables it just query the Hero and as
-#           we get "result.user" it calls another query for getting the "user"
+# 🟡 Relationship() auto-populates related data, but lazily:
+#    touching hero.user fires one extra query per row (N + 1 problem).
 #
-# 🔵 Available Options to prevent (N + 1) query problem:
-#       1. "session.exec(select(Hero).options(selectinload(Hero.user))).all()" -> It just run two query
-#           --> SELECT * FROM heroes
-#           --> SELECT * FROM user WHERE users.id IN (id1, id2, id3, ...)
-#
-#       2. "session.exec(select(Hero).options(joinedload(Hero.user))).unique().all()" -> It just run one query
-#           --> SELECT * FROM heroes LEFT OUTER JOIN user ON users.id = hero.user_id
+# 🔵 Fixes:
+#    1. selectinload -> 2 queries: parents, then WHERE user_id IN (...)
+#       session.exec(select(Hero).options(selectinload(Hero.user))).all()
+#    2. joinedload -> 1 query with LEFT OUTER JOIN (needs .unique().all())
+#       session.exec(select(Hero).options(joinedload(Hero.user))).unique().all()
 def auto_connect():
     with Session(engine) as session:
         hereos = session.exec(select(Hero))

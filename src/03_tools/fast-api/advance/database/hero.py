@@ -16,15 +16,14 @@ class Hero(SQLModel, table=True):
     secret_name: str
     id: UUID = Field(default_factory=uuid4, primary_key=True)
     age: int | None = Field(default=None, ge=18, le=120)
-    name: str = Field(index=True)  # 🟡 For making the current column as index
+    name: str = Field(index=True)  # 🟡 indexed column
     user_id: UUID | None = Field(default=None, foreign_key="users.id")
 
-    # 🟡 By Default it won't populate the joining data automatically and we don't need to manually use
-    #    ".join()" method for joining the table
-    # 🟡 By default when we try to fetch "Hero" SQLModel will automatically include the user
+    # 🟡 Relationship: related data without a manual .join().
+    #    back_populates = the field name on the other model.
     user: Optional["User"] = Relationship(back_populates="heroes")
 
-    # 🟡 Let's create fields that automatically filled like "createdAt" and "updatedAt"
+    # 🟡 Auto-filled timestamps
     created_at: datetime = Field(
         default_factory=utc_now, sa_type=DateTime(timezone=True)
     )
@@ -34,7 +33,7 @@ class Hero(SQLModel, table=True):
         sa_column_kwargs={"onupdate": utc_now},
     )
 
-    # 🟡 Let's add custom validation for specifically to same
+    # 🟡 Custom field validation
     @field_validator("name")
     @classmethod
     def name_not_empty(cls, v: str):
@@ -56,8 +55,6 @@ class User(SQLModel, table=True):
     last_name: str = Field(min_length=1, max_length=50)
     address: str | None = Field(default=None, max_length=255)
 
-    # 🟡 Without """Relationship""" you join using ".join()" method that just gives you data as a pair
-    #    than you manually join them by hand.
-    # 🟡 Without """Relationship""" query User will automatically popular all the hero related to the
-    #    user automatically.
+    # 🟡 With Relationship, querying a User auto-populates its heroes
+    #    (without it you'd .join() and merge pairs by hand).
     heroes: list[Hero] = Relationship(back_populates="user")
