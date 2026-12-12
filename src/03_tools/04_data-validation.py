@@ -13,6 +13,7 @@ from typing import Annotated, Any, Self
 from uuid import uuid4
 
 from pydantic import (
+    AliasChoices,
     BaseModel,
     Field,
     ValidationError,
@@ -22,7 +23,7 @@ from pydantic import (
     model_serializer,
     model_validator,
 )
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # ══════════════ 1. MODELS AND FIELDS ══════════════
 
@@ -30,7 +31,7 @@ from pydantic_settings import BaseSettings
 # 👉 By default pydantic CONVERTS values (float → int, string → number).
 # 👉 Use strict mode to reject anything that doesn't match exactly.
 # 👉 By default extra fields are allowed. Use extra="forbid" to reject them.
-#
+
 # 👉 A field configures ONE attribute: default, limits, alias, etc.
 # 👉 Use Field() directly or Annotated[type, Field(...)].
 # 👉 validation_alias / serialization_alias allow different names in/out.
@@ -164,14 +165,20 @@ except ValidationError as err:
 # ══════════════ 4. BASE SETTINGS ══════════════
 
 # 👉 Reads settings from environment variables and validates them.
+# 👉 Default: `debug` reads `DEBUG` (case-insensitive).
+# 👉 Different env name? Use `validation_alias="DEBUG_MODE"`.
+# 👉 `AliasChoices(...)` also allows `Settings(debug=True)`.
+# 👉 `env=` is v1 — in v2 use `validation_alias`.
 
 
 class Settings(BaseSettings):
-    debug: bool
+    debug: bool = Field(
+        default=False, validation_alias=AliasChoices("DEBUG_MODE", "debug")
+    )
     secret_key: str
     database_url: str
 
-    model_config = {"env_file": ".env.example"}
+    model_config = SettingsConfigDict(env_file=".env.example")
 
 
 try:
