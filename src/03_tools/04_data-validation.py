@@ -7,6 +7,8 @@ It can convert, check, and serialize data automatically.
 Quick contents: models, fields, validators, serialization, base settings
 """
 
+from __future__ import annotations
+
 from typing import Annotated, Any, Self
 from uuid import uuid4
 

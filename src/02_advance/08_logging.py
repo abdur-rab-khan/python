@@ -18,18 +18,34 @@ from pathlib import Path
 # 👉 It configures the ROOT logger (adds a console handler + format).
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.INFO,  # tell about INFO and above (DEBUG is dropped)
     # filename="hello.log",  # write straight to a file
     # filemode="w",          # "a" append (default), "w" overwrite
     datefmt="%d/%m/%Y %I:%M:%S %p",
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 
+# 👉 What thing will be included if select level:
+#    1. DEBUG → all messages
+#    2. INFO → INFO, WARNING, ERROR, CRITICAL
+#    3. WARNING → WARNING, ERROR, CRITICAL
+#    4. ERROR → ERROR, CRITICAL
+#    5. CRITICAL → CRITICAL only
+
+# 👉 Meaning of each level:
+#   DEBUG    → fine details, only while debugging -> logging.debug("Query returned 42 rows")
+#   INFO     → normal events -> logging.info("User logged in")
+#   WARNING  → something looks off -> logging.warning("Disk space low")
+#   ERROR    → something failed -> logging.error("File not found")
+#   CRITICAL → app cannot continue -> logging.critical("Database unavailable")
+
 # 👉 Format fields:
 #   asctime   → time of the log
 #   levelname → DEBUG / INFO / WARNING / ERROR / CRITICAL
 #   name      → logger name (usually the module)
 #   message   → the actual text
+#   lineno    → line number in the source code
+#   funcName  → function name
 
 # ══════════════ 2. LOG LEVELS ══════════════
 
