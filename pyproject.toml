@@ -55,3 +55,6 @@ typecheck = "pyright"
 #     invoke this we just need to run this command --> "uv run poe check"
 [tool.poe.tasks.check]
 sequence = ["lint", "typecheck", "format"]
+
+[tool.pytest]
+python_files = ["test_cart_*.py", "*cart_test.py"]
